@@ -62,9 +62,9 @@ impl Default for AiConfig {
             base_url: "https://api.openai.com/v1".to_owned(),
             api_key_env: "OPENAI_API_KEY".to_owned(),
             summarize_prompt: Default::default(),
-            summarize_model: Some("gpt-5-nano".to_owned()),
+            summarize_model: Some("gpt-6-luna".to_owned()),
             mindmap_prompt: Default::default(),
-            mindmap_model: Some("gpt-5-nano".to_owned()),
+            mindmap_model: Some("gpt-6-luna".to_owned()),
             summarize_timeout_sec: default_timeout_sec(),
             mindmap_timeout_sec: default_timeout_sec(),
         }

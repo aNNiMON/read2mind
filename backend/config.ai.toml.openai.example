@@ -6,7 +6,7 @@ base_url = "https://api.openai.com/v1"
 api_key_env = "OPENAI_API_KEY"
 
 summarize_timeout_sec = 20
-summarize_model = "gpt-5.4-nano"
+summarize_model = "gpt-6-luna"
 summarize_prompt = """
 Summarize the following content responding ONLY with the summary
 You MUST follow the following rules:
@@ -18,7 +18,7 @@ You MUST follow the following rules:
 """
 
 mindmap_timeout_sec = 40
-mindmap_model = "gpt-5.4-nano"
+mindmap_model = "gpt-6-luna"
 mindmap_prompt = """
 Generate a comprehensive, fact-rich mind map as Markdown headers using the following structure:
 
