@@ -1,28 +1,12 @@
-# Config that uses local LLM for summary and mindmap
-# Assumes Ollama with gemma4:e4b are installed
-# Copy this file and rename it to config.toml
+# Config that uses DeepSeek models for summary and mindmap
+# Requires DEEPSEEK_API_KEY environment variable to be defined in the system
+# Copy this file and rename it to config.ai.toml
 
-bind_address = "127.0.0.1:8555"
+base_url = "https://api.deepseek.com/v1"
+api_key_env = "DEEPSEEK_API_KEY"
 
-# Saved searches are loaded once when the backend starts.
-# `search`, `kind`, and `status` are optional.
-[[saved_search]]
-name = "Planned Design articles"
-search = "#design after:2026-01-01"
-kind = "article"
-status = "planned"
-
-[[saved_search]]
-name = "Open tasks"
-kind = "task"
-
-
-[ai]
-base_url = "http://127.0.0.1:11434/v1"
-api_key_env = ""
-
-summarize_timeout_sec = 45
-summarize_model = "gemma4:e4b"
+summarize_timeout_sec = 30
+summarize_model = "deepseek-flash"
 summarize_prompt = """
 Summarize the following content responding ONLY with the summary
 You MUST follow the following rules:
@@ -34,7 +18,7 @@ You MUST follow the following rules:
 """
 
 mindmap_timeout_sec = 60
-mindmap_model = "gemma4:e4b"
+mindmap_model = "deepseek-flash"
 mindmap_prompt = """
 Generate a comprehensive, fact-rich mind map as Markdown headers using the following structure:
 

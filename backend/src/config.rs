@@ -83,9 +83,25 @@ impl Config {
                 let hashed: String = digest.iter().map(|b| format!("{:02x}", b)).collect();
                 config.api_secret = Some(hashed);
             }
+            if config.ai.is_none() {
+                if let Ok(ai_config) = Self::load_ai_config() {
+                    config.ai = Some(ai_config);
+                }
+            }
             Ok(config)
         } else {
             Ok(Self::default())
+        }
+    }
+
+    fn load_ai_config() -> Result<AiConfig, Box<dyn std::error::Error>> {
+        let config_path = Path::new("config.ai.toml");
+        if config_path.exists() {
+            let content = fs::read_to_string(config_path)?;
+            let ai_config: AiConfig = toml::from_str(&content)?;
+            Ok(ai_config)
+        } else {
+            Ok(Default::default())
         }
     }
 }

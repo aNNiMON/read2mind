@@ -1,28 +1,12 @@
-# Config that uses DeepSeek models for summary and mindmap
+# Config that uses OpenAI models for summary and mindmap
 # Requires OPENAI_API_KEY environment variable to be defined in the system
-# Copy this file and rename it to config.toml
+# Copy this file and rename it to config.ai.toml
 
-bind_address = "127.0.0.1:8555"
+base_url = "https://api.openai.com/v1"
+api_key_env = "OPENAI_API_KEY"
 
-# Saved searches are loaded once when the backend starts.
-# `search`, `kind`, and `status` are optional.
-[[saved_search]]
-name = "Planned Design articles"
-search = "#design after:2026-01-01"
-kind = "article"
-status = "planned"
-
-[[saved_search]]
-name = "Open tasks"
-kind = "task"
-
-
-[ai]
-base_url = "https://api.deepseek.com/v1"
-api_key_env = "DEEPSEEK_API_KEY"
-
-summarize_timeout_sec = 30
-summarize_model = "deepseek-flash"
+summarize_timeout_sec = 20
+summarize_model = "gpt-5.4-nano"
 summarize_prompt = """
 Summarize the following content responding ONLY with the summary
 You MUST follow the following rules:
@@ -33,8 +17,8 @@ You MUST follow the following rules:
 {content}
 """
 
-mindmap_timeout_sec = 60
-mindmap_model = "deepseek-flash"
+mindmap_timeout_sec = 40
+mindmap_model = "gpt-5.4-nano"
 mindmap_prompt = """
 Generate a comprehensive, fact-rich mind map as Markdown headers using the following structure:
 
