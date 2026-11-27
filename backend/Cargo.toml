@@ -8,14 +8,14 @@ axum = { version = "0.8.9", features = ["multipart"] }
 chrono = { version = "0.4", features = ["serde"] }
 decruft = "0.2.0"
 glob = "0.3.4"
-reqwest = { version = "0.13", features = ["json"] }
-rusqlite = { version = "0.40.2", features = ["bundled"] }
+reqwest = { version = "0.13.5", features = ["json"] }
+rusqlite = { version = "0.43.0", features = ["bundled"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-sha2 = "0.11.0"
+sha2 = "0.11.2"
 tokio = { version = "1", features = ["full"] }
-toml = "1.1.2"
-tower-http = { version = "0.7.0", features = ["cors", "fs", "trace"] }
+toml = "1.2.3"
+tower-http = { version = "0.7.1", features = ["cors", "fs", "trace"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
