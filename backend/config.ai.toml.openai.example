@@ -7,6 +7,9 @@ api_key_env = "OPENAI_API_KEY"
 
 summarize_timeout_sec = 20
 summarize_model = "gpt-6-luna"
+# Optional extra request parameters for the summarize request (e.g. for OpenAI models supporting reasoning_effort):
+# Possible values: none, low, medium, high, xhigh, max
+summarize_extra_params = { reasoning_effort = "low" }
 summarize_prompt = """
 Summarize the following content responding ONLY with the summary
 You MUST follow the following rules:
@@ -19,6 +22,7 @@ You MUST follow the following rules:
 
 mindmap_timeout_sec = 40
 mindmap_model = "gpt-6-luna"
+mindmap_extra_params = { reasoning_effort = "medium" }
 mindmap_prompt = """
 Generate a comprehensive, fact-rich mind map as Markdown headers using the following structure:
 

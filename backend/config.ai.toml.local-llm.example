@@ -7,6 +7,8 @@ api_key_env = ""
 
 summarize_timeout_sec = 45
 summarize_model = "gemma4:e4b"
+# Optional extra request parameters (e.g. for Ollama models supporting reasoning_effort):
+# summarize_extra_params = { reasoning_effort = "low" }
 summarize_prompt = """
 Summarize the following content responding ONLY with the summary
 You MUST follow the following rules:
@@ -19,6 +21,7 @@ You MUST follow the following rules:
 
 mindmap_timeout_sec = 60
 mindmap_model = "gemma4:e4b"
+# mindmap_extra_params = { reasoning_effort = "medium" }
 mindmap_prompt = """
 Generate a comprehensive, fact-rich mind map as Markdown headers using the following structure:
 

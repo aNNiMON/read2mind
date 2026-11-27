@@ -15,9 +15,16 @@ pub async fn summarize(
 ) -> Result<AiResponse, String> {
     if let (Some(prompt), Some(model)) = (&config.summarize_prompt, &config.summarize_model) {
         let prompt = prompt.replace("{content}", content);
-        chat_completion(client, config, config.summarize_timeout_sec, model, &prompt)
-            .await
-            .map(Some)
+        chat_completion(
+            client,
+            config,
+            config.summarize_timeout_sec,
+            model,
+            &prompt,
+            config.summarize_extra_params.as_ref(),
+        )
+        .await
+        .map(Some)
     } else {
         Ok(None)
     }
@@ -31,9 +38,16 @@ pub async fn mindmap(
 ) -> Result<AiResponse, String> {
     if let (Some(prompt), Some(model)) = (&config.mindmap_prompt, &config.mindmap_model) {
         let prompt = prompt.replace("{content}", content);
-        chat_completion(client, config, config.mindmap_timeout_sec, model, &prompt)
-            .await
-            .map(Some)
+        chat_completion(
+            client,
+            config,
+            config.mindmap_timeout_sec,
+            model,
+            &prompt,
+            config.mindmap_extra_params.as_ref(),
+        )
+        .await
+        .map(Some)
     } else {
         Ok(None)
     }
@@ -46,12 +60,10 @@ async fn chat_completion(
     timeout_sec: u16,
     model: &str,
     prompt: &str,
+    extra_params: Option<&serde_json::Map<String, serde_json::Value>>,
 ) -> Result<String, String> {
     let url = format!("{}/chat/completions", config.base_url.trim_end_matches('/'));
-    let body = json!({
-        "model": model,
-        "messages": [{ "role": "user", "content": prompt }],
-    });
+    let body = build_chat_completion_body(model, prompt, extra_params);
 
     let mut req = client
         .post(&url)
@@ -82,4 +94,23 @@ async fn chat_completion(
         .as_str()
         .map(|s| s.to_owned())
         .ok_or_else(|| format!("unexpected response: {text}"))
+}
+
+fn build_chat_completion_body(
+    model: &str,
+    prompt: &str,
+    extra_params: Option<&serde_json::Map<String, serde_json::Value>>,
+) -> serde_json::Value {
+    let mut body = json!({
+        "model": model,
+        "messages": [{ "role": "user", "content": prompt }],
+    });
+    if let (Some(obj), Some(extra)) = (body.as_object_mut(), extra_params) {
+        for (key, value) in extra {
+            if key != "model" && key != "messages" {
+                obj.insert(key.clone(), value.clone());
+            }
+        }
+    }
+    body
 }

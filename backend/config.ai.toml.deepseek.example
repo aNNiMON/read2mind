@@ -7,6 +7,10 @@ api_key_env = "DEEPSEEK_API_KEY"
 
 summarize_timeout_sec = 30
 summarize_model = "deepseek-flash"
+# Optional extra request parameters for the summarize request (e.g. for DeepSeek models supporting reasoning_effort):
+# Possible values: none, low, high, max
+# Controls the thinking mode toggle and the thinking effort. none disables thinking mode; low / high / max enable thinking mode.
+summarize_extra_params = { reasoning_effort = "none" }
 summarize_prompt = """
 Summarize the following content responding ONLY with the summary
 You MUST follow the following rules:
@@ -19,6 +23,7 @@ You MUST follow the following rules:
 
 mindmap_timeout_sec = 60
 mindmap_model = "deepseek-flash"
+mindmap_extra_params = { reasoning_effort = "low" }
 mindmap_prompt = """
 Generate a comprehensive, fact-rich mind map as Markdown headers using the following structure:
 

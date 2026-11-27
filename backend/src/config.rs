@@ -38,11 +38,15 @@ pub struct AiConfig {
     #[serde(default = "default_timeout_sec")]
     pub summarize_timeout_sec: u16,
     #[serde(default)]
+    pub summarize_extra_params: Option<serde_json::Map<String, serde_json::Value>>,
+    #[serde(default)]
     pub mindmap_prompt: Option<String>,
     #[serde(default)]
     pub mindmap_model: Option<String>,
     #[serde(default = "default_timeout_sec")]
     pub mindmap_timeout_sec: u16,
+    #[serde(default)]
+    pub mindmap_extra_params: Option<serde_json::Map<String, serde_json::Value>>,
 }
 
 impl Default for Config {
@@ -63,8 +67,10 @@ impl Default for AiConfig {
             api_key_env: "OPENAI_API_KEY".to_owned(),
             summarize_prompt: Default::default(),
             summarize_model: Some("gpt-6-luna".to_owned()),
+            summarize_extra_params: None,
             mindmap_prompt: Default::default(),
             mindmap_model: Some("gpt-6-luna".to_owned()),
+            mindmap_extra_params: None,
             summarize_timeout_sec: default_timeout_sec(),
             mindmap_timeout_sec: default_timeout_sec(),
         }
