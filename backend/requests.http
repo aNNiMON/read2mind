@@ -173,7 +173,7 @@ DELETE {{base.url}}/api/items/20260704 Simple task
 
 ### Generate AI summary
 # @name Generate AI summary
-PUT {{base.url}}/api/items/20260625 WezTerm projects selector/ai
+POST {{base.url}}/api/items/20260625 WezTerm projects selector/ai
 Content-Type: application/json
 
 {
@@ -182,12 +182,21 @@ Content-Type: application/json
 
 ### Generate AI mindmap
 # @name Generate AI mindmap
-PUT {{base.url}}/api/items/20260625 WezTerm projects selector/ai
+POST {{base.url}}/api/items/20260625 WezTerm projects selector/ai
 Content-Type: application/json
 
 {
   "feature": "mindmap"
 }
+
+### Get AI summary job
+# @name Get AI summary job
+GET {{base.url}}/api/items/20260625 WezTerm projects selector/ai/summary
+
+### Get AI summary job long-polling
+# @name Get AI summary job long-polling
+# @timeout 35s
+GET {{base.url}}/api/items/20260625 WezTerm projects selector/ai/summary?wait=true
 
 ### List item attachments
 # @name List item attachments

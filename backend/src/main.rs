@@ -3,10 +3,12 @@ use axum::extract::DefaultBodyLimit;
 use axum::middleware::from_fn_with_state;
 use axum::routing::{delete, get, post, put};
 use reqwest::Client;
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::{env, fs};
 use tokio::net::TcpListener;
+use tokio::sync::watch::Sender;
 #[cfg(debug_assertions)]
 use tower_http::cors::{Any, CorsLayer};
 use tower_http::services::{ServeDir, ServeFile};
@@ -35,6 +37,7 @@ pub struct AppState {
     pub config: Arc<Config>,
     pub db: DbIndex,
     pub storage: Arc<Storage>,
+    pub job_signals: Arc<Mutex<HashMap<String, Sender<u64>>>>,
 }
 
 async fn run_app() -> Result<(), Box<dyn std::error::Error>> {
@@ -64,6 +67,7 @@ async fn run_app() -> Result<(), Box<dyn std::error::Error>> {
         config: Arc::new(config),
         db: Arc::new(Mutex::new(db_index::open()?)),
         storage: Arc::new(Storage::new(data_dir.clone())),
+        job_signals: Arc::new(Mutex::new(HashMap::new())),
     };
 
     BuildIndexJob::new(&app_state.storage, &app_state.db).run()?;
@@ -94,6 +98,10 @@ async fn run_app() -> Result<(), Box<dyn std::error::Error>> {
             put(routes::update_status::handler),
         )
         .route("/api/items/{path}/ai", post(routes::ai_generate::handler))
+        .route(
+            "/api/items/{path}/ai/{feature}",
+            get(routes::ai_job_status::handler),
+        )
         .route("/api/items/{path}/tags", put(routes::update_tags::handler))
         .route("/api/tags", get(routes::list_tags::handler))
         .route("/api/authors", get(routes::list_authors::handler))

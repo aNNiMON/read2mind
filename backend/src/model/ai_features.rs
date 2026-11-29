@@ -22,12 +22,14 @@ impl fmt::Display for AiFeature {
     }
 }
 
-impl From<&str> for AiFeature {
-    fn from(s: &str) -> Self {
+impl TryFrom<&str> for AiFeature {
+    type Error = String;
+
+    fn try_from(s: &str) -> Result<Self, Self::Error> {
         match s {
-            "summary" => Self::Summary,
-            "mindmap" => Self::Mindmap,
-            _ => panic!("unknown AI feature: {s}"),
+            "summary" => Ok(Self::Summary),
+            "mindmap" => Ok(Self::Mindmap),
+            _ => Err(format!("unknown AI feature: {s}")),
         }
     }
 }

@@ -4,9 +4,10 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-use rusqlite::{Connection, ToSql, params};
+use rusqlite::{Connection, OptionalExtension, ToSql, params};
 
 use crate::{error::AppError, model::item::Item};
+use serde::Serialize;
 
 pub type DbIndex = Arc<Mutex<Connection>>;
 
@@ -22,6 +23,13 @@ pub struct ItemsFilter {
     pub exclude_tags: Vec<String>,
     pub limit: u32,
     pub offset: u32,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct JobRecord {
+    pub id: String,
+    pub status: String,
+    pub created_at: String,
 }
 
 /// Opens in-memory append-only index of items.
@@ -49,6 +57,11 @@ fn init_schema(conn: &Connection) -> Result<(), AppError> {
             path TEXT NOT NULL,
             tag  TEXT NOT NULL,
             PRIMARY KEY (path, tag)
+        );
+        CREATE TABLE IF NOT EXISTS jobs (
+            id         TEXT PRIMARY KEY,
+            status     TEXT NOT NULL,
+            created_at TEXT NOT NULL
         );
         CREATE INDEX IF NOT EXISTS idx_items_kind ON items(kind);
         CREATE INDEX IF NOT EXISTS idx_items_status ON items(status);
@@ -276,6 +289,35 @@ pub fn load_authors_by_freq(db: &DbIndex) -> Result<HashMap<String, usize>, AppE
         .collect::<Result<HashMap<_, _>, _>>()
         .map_err(|e| AppError::DbError(format!("db index authors row: {}", e)))?;
     Ok(authors)
+}
+
+pub fn upsert_job(db: &DbIndex, id: &str, status: &str) -> Result<(), AppError> {
+    let conn = db.lock().map_err(|e| AppError::DbError(e.to_string()))?;
+    conn.execute(
+        "INSERT INTO jobs(id, status, created_at)
+     VALUES(?1, ?2, datetime()) 
+     ON CONFLICT(id) DO UPDATE SET status = ?2",
+        params![id, status],
+    )
+    .map_err(|e| AppError::DbError(e.to_string()))?;
+    Ok(())
+}
+
+pub fn get_job(db: &DbIndex, id: &str) -> Result<Option<JobRecord>, AppError> {
+    let conn = db.lock().map_err(|e| AppError::DbError(e.to_string()))?;
+    conn.query_row(
+        "SELECT status, created_at FROM jobs WHERE id=?1",
+        [id],
+        |r| {
+            Ok(JobRecord {
+                id: id.into(),
+                status: r.get(0)?,
+                created_at: r.get(1)?,
+            })
+        },
+    )
+    .optional()
+    .map_err(|e| AppError::DbError(e.to_string()))
 }
 
 fn load_tags(conn: &Connection, path: &str) -> Result<Vec<String>, AppError> {

@@ -4,8 +4,14 @@ use reqwest::Client;
 use serde_json::json;
 
 use crate::config::AiConfig;
+use crate::model::ai_features::AiFeature;
+use crate::model::attachment::{MINDMAP_FILE_NAME, SUMMARY_FILE_NAME};
 
 pub type AiResponse = Option<String>;
+
+pub const IN_PROGRESS: &str = "in_progress";
+pub const SKIPPED: &str = "skipped";
+pub const COMPLETED: &str = "completed";
 
 /// Summarize given content
 pub async fn summarize(
@@ -50,6 +56,19 @@ pub async fn mindmap(
         .map(Some)
     } else {
         Ok(None)
+    }
+}
+
+/// Generate a unique job ID for the given path and AI feature
+pub fn job_id(path: &str, feature: AiFeature) -> String {
+    format!("{path}::{feature}")
+}
+
+/// Get the output filename for the given AI feature
+pub fn output_filename(feature: AiFeature) -> &'static str {
+    match feature {
+        AiFeature::Summary => SUMMARY_FILE_NAME,
+        AiFeature::Mindmap => MINDMAP_FILE_NAME,
     }
 }
 
