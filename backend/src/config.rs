@@ -54,7 +54,7 @@ impl Default for Config {
         Self {
             bind_address: "127.0.0.1:8555".to_owned(),
             api_secret: None,
-            ai: Some(Default::default()),
+            ai: None,
             saved_search: Vec::new(),
         }
     }
@@ -80,24 +80,26 @@ impl Default for AiConfig {
 impl Config {
     pub fn load() -> Result<Self, Box<dyn std::error::Error>> {
         let config_path = Path::new("config.toml");
-        if config_path.exists() {
+        let mut config = if config_path.exists() {
             let content = fs::read_to_string(config_path)?;
-            let mut config: Config = toml::from_str(&content)?;
-            // Hash api_secret
-            if let Some(api_secret) = &config.api_secret {
-                let digest = Sha256::digest(api_secret.as_bytes());
-                let hashed: String = digest.iter().map(|b| format!("{:02x}", b)).collect();
-                config.api_secret = Some(hashed);
-            }
-            if config.ai.is_none() {
-                if let Ok(ai_config) = Self::load_ai_config() {
-                    config.ai = Some(ai_config);
-                }
-            }
-            Ok(config)
+            toml::from_str(&content)?
         } else {
-            Ok(Self::default())
+            Self::default()
+        };
+
+        // Hash api_secret
+        if let Some(api_secret) = &config.api_secret {
+            let digest = Sha256::digest(api_secret.as_bytes());
+            let hashed: String = digest.iter().map(|b| format!("{:02x}", b)).collect();
+            config.api_secret = Some(hashed);
         }
+        // Load AI config
+        if config.ai.is_none()
+            && let Ok(ai_config) = Self::load_ai_config()
+        {
+            config.ai = Some(ai_config);
+        }
+        Ok(config)
     }
 
     fn load_ai_config() -> Result<AiConfig, Box<dyn std::error::Error>> {

@@ -24,13 +24,23 @@ A self-hosted reading manager: save articles and YouTube transcriptions, take no
 
 Releases section contains ready-to-use application. All you need is to extract the archive.
 
-By default, the application runs on localhost port 8555 without AI features. To change the port or enable AI features copy one of the example configs and edit it:
+By default, the application runs on localhost port 8555 without AI features or saved searches.
+
+To change the port or add saved searches copy `config.toml.example` to `config.toml` and edit it:
+
+```sh
+cp config.toml.example config.toml
+```
+
+To enable AI features copy one of the example AI configs and edit it:
 
 ```sh
 # use OpenAI (requires OPENAI_API_KEY environment variable to be exported)
-cp config.toml.openai.example config.toml
+cp config.ai.toml.openai.example config.ai.toml
+# or use DeepSeek (requires DEEPSEEK_API_KEY environment variable)
+cp config.ai.toml.deepseek.example config.ai.toml
 # or use a local LLM (e.g. Ollama)
-cp config.toml.local-llm.example config.toml
+cp config.ai.toml.local-llm.example config.ai.toml
 ```
 
 
