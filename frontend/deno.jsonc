@@ -21,7 +21,7 @@
     "@vue/tsconfig": "npm:@vue/tsconfig@^0.9.1",
     "unplugin-icons": "npm:unplugin-icons@^24.0.0",
     "vue": "npm:vue@^3.5.46",
-    "marked": "npm:marked@^18.1.2",
+    "marked": "npm:marked@^18.3.0",
     "dompurify": "npm:dompurify@^3.5.0",
     "@markmap/parse": "npm:@markmap/parse@^1.1.0",
     "@markmap/view": "npm:@markmap/view@^1.1.0",
