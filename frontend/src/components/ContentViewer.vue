@@ -1,10 +1,18 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref, toRef, watch } from "vue";
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onBeforeUnmount,
+  ref,
+  toRef,
+  watch,
+} from "vue";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 import markedCallouts from "../utils/markdown/callouts";
 import ItemsApi from "../api/ItemsApi";
-import type { Item } from "../api/Item";
+import type { AiFeature, AiJob, Item } from "../api/Item";
 import type { ContentTab } from "../api/contentTypes";
 import useItemContent from "../composables/useItemContent";
 import UploadArea from "./UploadArea.vue";
@@ -118,21 +126,104 @@ const mindmapRef = ref<InstanceType<typeof MindmapViewer>>();
 const generating = ref(false);
 const generateError = ref<string | null>(null);
 
+let aiLifecycle = 0;
+let pollController: AbortController | null = null;
+
+const startAiLifecycle = () => {
+  pollController?.abort();
+  pollController = null;
+  generating.value = false;
+  aiLifecycle += 1;
+  return aiLifecycle;
+};
+
+const isCurrentAiLifecycle = (token: number, feature: AiFeature) =>
+  token === aiLifecycle && props.tab.aiFeature === feature;
+
+const finishAiJob = async (job: AiJob, feature: AiFeature, token: number) => {
+  if (!isCurrentAiLifecycle(token, feature)) return;
+
+  generating.value = false;
+  if (job.status === "completed") {
+    emit("uploaded");
+    await nextTick();
+    if (isCurrentAiLifecycle(token, feature)) await reload();
+    return;
+  }
+  if (job.status === "skipped") {
+    generateError.value = "This AI feature is not configured.";
+  } else if (job.status !== "in_progress") {
+    generateError.value = "AI generation failed. Please try again.";
+  }
+};
+
+const pollAiJob = async (feature: AiFeature, token: number) => {
+  const controller = new AbortController();
+  pollController = controller;
+
+  try {
+    while (isCurrentAiLifecycle(token, feature)) {
+      const response = await itemsApi.getAiJob(uploadPath.value, feature, {
+        wait: true,
+        signal: controller.signal,
+      });
+      if (!isCurrentAiLifecycle(token, feature) || controller.signal.aborted) return;
+
+      if (!response.ok) {
+        generating.value = false;
+        generateError.value = response.error;
+        return;
+      }
+      if (response.job.status === "in_progress") continue;
+      await finishAiJob(response.job, feature, token);
+      return;
+    }
+  } finally {
+    if (pollController === controller) pollController = null;
+  }
+};
+
+const followAiJob = async (job: AiJob, feature: AiFeature, token: number) => {
+  if (!isCurrentAiLifecycle(token, feature)) return;
+  if (job.status === "in_progress") {
+    generating.value = true;
+    generateError.value = null;
+    await pollAiJob(feature, token);
+    return;
+  }
+  await finishAiJob(job, feature, token);
+};
+
+const checkAiJob = async () => {
+  const feature = props.tab.aiFeature;
+  const token = startAiLifecycle();
+  generateError.value = null;
+  if (!feature) return;
+
+  const response = await itemsApi.getAiJob(uploadPath.value, feature);
+  if (!isCurrentAiLifecycle(token, feature)) return;
+  if (!response.ok) {
+    if (response.status !== 404) generateError.value = response.error;
+    return;
+  }
+  await followAiJob(response.job, feature, token);
+};
+
 const generate = async () => {
   const feature = props.tab.aiFeature;
   if (!feature || generating.value) return;
 
+  const token = startAiLifecycle();
   generating.value = true;
   generateError.value = null;
 
   const response = await itemsApi.generateAi(uploadPath.value, feature);
-
-  generating.value = false;
+  if (!isCurrentAiLifecycle(token, feature)) return;
 
   if (response.ok) {
-    emit("uploaded");
-    reload();
+    await followAiJob(response.job, feature, token);
   } else {
+    generating.value = false;
     generateError.value = response.error;
   }
 };
@@ -154,11 +245,14 @@ watch(
 
 // Clear any stale generation error when switching items/tabs.
 watch(
-  () => [props.item.path, props.tab.key],
-  () => {
-    generateError.value = null;
-  },
+  () => [props.item.path, props.item.assetPath, props.tab.key],
+  () => checkAiJob(),
+  { immediate: true },
 );
+
+onBeforeUnmount(() => {
+  startAiLifecycle();
+});
 </script>
 
 <template>
@@ -173,7 +267,7 @@ watch(
 
       <button class="ai-btn" type="button" :disabled="generating" @click="generate">
         <IconSparkles />
-        {{ generating ? "Generating…" : `Generate ${tab.label}` }}
+        {{ generating ? "Generating…" : "Generate" }}
       </button>
 
       <p v-if="generateError" class="ai-error">{{ generateError }}</p>
@@ -200,7 +294,7 @@ watch(
       <div v-if="isAiTab" class="ai-toolbar">
         <button class="regen-btn" type="button" :disabled="generating" @click="generate">
           <IconRefreshCw />
-          {{ generating ? "Regenerating…" : "Regenerate" }}
+          {{ generating ? "Generating…" : "Regenerate" }}
         </button>
         <span v-if="generateError" class="ai-error inline">{{ generateError }}</span>
       </div>
@@ -221,7 +315,7 @@ watch(
       <div v-if="isAiTab" class="ai-toolbar">
         <button class="regen-btn" type="button" :disabled="generating" @click="generate">
           <IconRefreshCw />
-          {{ generating ? "Regenerating…" : "Regenerate" }}
+          {{ generating ? "Generating…" : "Regenerate" }}
         </button>
 
         <button class="tool-btn" type="button" title="Collapse all"

@@ -104,10 +104,24 @@ export type DeleteItemResp = { ok: true } | { ok: false; error: string };
 
 export type DeleteAttachmentResp = { ok: true } | { ok: false; error: string };
 
-/** AI-generatable content features, driving `PUT /api/items/{item_path}/ai`. */
+/** AI-generatable content features, driving `POST /api/items/{item_path}/ai`. */
 export type AiFeature = "summary" | "mindmap";
 
-export type GenerateAiResp = { ok: true } | { ok: false; error: string };
+export type AiJobStatus = "in_progress" | "completed" | "skipped" | string;
+
+export type GenerateAiResp = { ok: true; job: AiJob } | { ok: false; error: string };
+
+export interface AiJob {
+  id: string;
+  status: AiJobStatus;
+  filename: string;
+}
+
+export type AiJobResp = { ok: true; job: AiJob } | {
+  ok: false;
+  status?: number;
+  error: string;
+};
 
 /** Query filters */
 export interface ItemQuery {

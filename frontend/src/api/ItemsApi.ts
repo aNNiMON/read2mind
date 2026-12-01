@@ -1,5 +1,7 @@
 import type {
   AiFeature,
+  AiJob,
+  AiJobResp,
   AssetResp,
   Attachment,
   AttachmentsResp,
@@ -24,6 +26,7 @@ import type {
 
 const API_URL = import.meta.env.VITE_API_URL ?? "";
 const REQUEST_TIMEOUT_MS = 25_000;
+const LONG_POLLING_REQUEST_TIMEOUT_MS = 35_000;
 
 /** Encode a path while preserving `/` separators. */
 function encodePath(path: string): string {
@@ -215,9 +218,39 @@ export default class ItemsApi {
     }
   }
 
+  async getAiJob(
+    path: string,
+    feature: AiFeature,
+    options: { wait?: boolean; signal?: AbortSignal } = {},
+  ): Promise<AiJobResp> {
+    try {
+      const itemPath = normalizeItemPath(path);
+      const query = options.wait ? "?wait=true" : "";
+      const timeout = options.wait ? LONG_POLLING_REQUEST_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
+      const response = await fetch(
+        `${API_URL}/api/items/${encodePath(itemPath)}/ai/${feature}${query}`,
+        {
+          signal: options.signal
+            ? AbortSignal.any([
+              options.signal,
+              AbortSignal.timeout(timeout),
+            ])
+            : AbortSignal.timeout(timeout),
+        },
+      );
+      if (response.ok) return { ok: true, job: await response.json() as AiJob };
+      return { ok: false, status: response.status, error: await response.text() };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof Error ? error.message : "Failed to fetch AI job.",
+      };
+    }
+  }
+
   /**
    * Trigger AI generation of a content feature via
-   * `PUT /api/items/{item_path}/ai`. Used for `summary.md` / `mindmap.md`.
+   * `POST /api/items/{item_path}/ai`. Used for `summary.md` / `mindmap.md`.
    */
   async generateAi(path: string, feature: AiFeature): Promise<GenerateAiResp> {
     try {
@@ -229,7 +262,7 @@ export default class ItemsApi {
       );
 
       if (response.ok) {
-        return { ok: true };
+        return { ok: true, job: await response.json() as AiJob };
       }
 
       return {
