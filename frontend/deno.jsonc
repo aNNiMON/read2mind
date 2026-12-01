@@ -23,7 +23,7 @@
     "vue": "npm:vue@^3.5.46",
     "marked": "npm:marked@^18.1.2",
     "dompurify": "npm:dompurify@^3.5.0",
-    "@markmap/parse": "npm:@markmap/parse@^1.1.0",
+    "@markmap/parse": "npm:@markmap/parse@^1.1.1",
     "@markmap/view": "npm:@markmap/view@^1.1.0",
     "vite": "npm:vite@^8.4.0",
     "@vitejs/plugin-vue": "npm:@vitejs/plugin-vue@^6.0.10",
