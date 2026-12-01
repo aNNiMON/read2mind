@@ -1,41 +1,29 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, watch } from "vue";
-import type { IPureNode } from "markmap-common";
-// Use the no-plugins entry point to avoid bundling the katex/highlight.js
-// plugins markmap-lib enables by default — we only need plain markdown parsing.
-import { Transformer } from "markmap-lib/no-plugins";
-import { deriveOptions, Markmap } from "markmap-view";
-import { ref } from "vue";
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { parse } from "@markmap/parse";
+import { Markmap, resolveViewOptions } from "@markmap/view";
 
 const props = defineProps<{ markdown: string }>();
 
-const svgRef = ref<SVGElement>();
+const svgRef = ref<SVGSVGElement>();
 let mm: Markmap | null = null;
-let savedRoot: IPureNode | null = null;
 
-const transformer = new Transformer();
-const markmapOptions = deriveOptions({ maxWidth: 400, colorFreezeLevel: 3 });
+const { options: markmapOptions } = resolveViewOptions(
+  {},
+  { wrapWidth: 400, colorDepth: 3 },
+);
 
-async function update(md: string) {
+function update(md: string) {
   if (!mm) return;
-  const { root } = transformer.transform(md);
-  savedRoot = root;
-  await mm.setData(root);
+  const { root } = parse(md);
+  mm.setTree(root);
   mm.fit();
-}
-
-// Set the fold flag on every node. markmap's `initialExpandLevel` only *adds*
-// folds and never clears them, so relying on it makes "expand all" a no-op
-// after a prior collapse. Setting it explicitly keeps both directions reliable.
-function foldAll(node: IPureNode, fold: 0 | 1) {
-  node.payload = { ...node.payload, fold };
-  node.children?.forEach((child) => foldAll(child, fold));
 }
 
 onMounted(() => {
   if (!svgRef.value) return;
-  mm = Markmap.create(svgRef.value, markmapOptions);
-  update(props.markdown);
+  const { root } = parse(props.markdown);
+  mm = Markmap.create(svgRef.value, root, markmapOptions);
 });
 
 watch(() => props.markdown, update);
@@ -43,22 +31,11 @@ watch(() => props.markdown, update);
 onBeforeUnmount(() => {
   mm?.destroy();
   mm = null;
-  savedRoot = null;
 });
 
 defineExpose({
-  collapseAll: async () => {
-    if (!mm || !savedRoot) return;
-    foldAll(savedRoot, 1);
-    await mm.setData(savedRoot);
-    mm.fit();
-  },
-  expandAll: async () => {
-    if (!mm || !savedRoot) return;
-    foldAll(savedRoot, 0);
-    await mm.setData(savedRoot);
-    mm.fit();
-  },
+  collapseAll: () => mm?.foldAll(),
+  expandAll: () => mm?.expandAll(),
   fit: () => mm?.fit(),
 });
 </script>
@@ -84,11 +61,11 @@ defineExpose({
 /* markmap hardcodes light-mode colors via these vars on the `.markmap` svg;
    map them to the app theme so the mindmap follows light/dark automatically. */
 .mindmap-wrap :deep(.markmap) {
-  --markmap-text-color: var(--text-h);
-  --markmap-a-color: var(--accent);
-  --markmap-a-hover-color: var(--accent);
-  --markmap-code-bg: var(--code-bg);
-  --markmap-code-color: var(--text-h);
-  --markmap-circle-open-bg: var(--bg);
+  --mm-text: var(--text-h);
+  --mm-bg: var(--bg);
+  --mm-link: var(--accent);
+  --mm-code-bg: var(--code-bg);
+  --mm-code-text: var(--text-h);
+  --mm-toggle-bg: var(--bg);
 }
 </style>

@@ -17,8 +17,6 @@ import type { ContentTab } from "../api/contentTypes";
 import useItemContent from "../composables/useItemContent";
 import UploadArea from "./UploadArea.vue";
 
-// markmap-lib/markmap-view pull in d3 and are only needed for the mindmap tab,
-// so keep them out of the main bundle.
 const MindmapViewer = defineAsyncComponent(() => import("./MindmapViewer.vue"));
 import IconSparkles from "~icons/lucide/sparkles";
 import IconRefreshCw from "~icons/lucide/refresh-cw";
