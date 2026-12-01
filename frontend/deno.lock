@@ -5,9 +5,9 @@
     "npm:@markmap/parse@^1.1.0": "1.1.1",
     "npm:@markmap/view@*": "1.1.1",
     "npm:@markmap/view@^1.1.0": "1.1.1",
-    "npm:@vitejs/plugin-vue@^6.0.10": "6.0.10_vite@8.4.0_vue@3.5.46",
-    "npm:@vue/tsconfig@*": "0.9.1_vue@3.5.46",
-    "npm:@vue/tsconfig@~0.9.1": "0.9.1_vue@3.5.46",
+    "npm:@vitejs/plugin-vue@^6.0.11": "6.1.0_vite@8.4.0_vue@3.5.46__typescript@6.0.3",
+    "npm:@vue/tsconfig@*": "0.9.1_vue@3.5.46__typescript@6.0.3",
+    "npm:@vue/tsconfig@~0.9.1": "0.9.1_vue@3.5.46__typescript@6.0.3",
     "npm:dompurify@^3.5.0": "3.5.0",
     "npm:marked@^18.1.2": "18.1.2",
     "npm:unplugin-icons@24": "24.0.0_vite@8.4.0",
@@ -223,8 +223,8 @@
       "os": ["win32"],
       "cpu": ["x64"]
     },
-    "@rolldown/pluginutils@1.0.1": {
-      "integrity": "sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw=="
+    "@rolldown/pluginutils@1.1.1": {
+      "integrity": "sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA=="
     },
     "@types/debug@4.1.13": {
       "integrity": "sha512-KSVgmQmzMwPlmtljOomayoR89W4FynCAi3E8PPs7vmDVPe84hT+vGPKkJfThkmXs0x0jAaa9U8uW8bbfyS2fWw==",
@@ -256,8 +256,8 @@
     "@ungap/structured-clone@1.4.0": {
       "integrity": "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ=="
     },
-    "@vitejs/plugin-vue@6.0.10_vite@8.4.0_vue@3.5.46": {
-      "integrity": "sha512-b80aUQh3n+qEzzZm5oQp3rT2QImeCx58K6eFl/RkJ3d65KW0kTuv5lNsLRVAjbW9YRUpo/wzmvzMgV34bTAItA==",
+    "@vitejs/plugin-vue@6.1.0_vite@8.4.0_vue@3.5.46__typescript@6.0.3": {
+      "integrity": "sha512-iRZJ4RVEnrQBIxfpJFFu5cJut0VN0ukptYXY7Vyl61z6F1p/r5Sfj2NxaJ3Y8eCPy3qurm2At9g4NN7kK++2fw==",
       "dependencies": [
         "@rolldown/pluginutils",
         "vite",
@@ -364,7 +364,7 @@
     "@vue/shared@3.5.46": {
       "integrity": "sha512-P1WePbdzHrcIciWtmY2Im9EFhdakd3rZxYqvalOa3SfoxtF35Q8Uhmj1tKn6bWP4utcOpN8ao6BoJUItq0Uf+g=="
     },
-    "@vue/tsconfig@0.9.1_vue@3.5.46": {
+    "@vue/tsconfig@0.9.1_vue@3.5.46__typescript@6.0.3": {
       "integrity": "sha512-buvjm+9NzLCJL29KY1j1991YYJ5e6275OiK+G4jtmfIb+z4POywbdm0wXusT9adVWqe0xqg70TbI7+mRx4uU9w==",
       "dependencies": [
         "typescript",
@@ -1400,7 +1400,7 @@
       "npm:@iconify-json/lucide@^1.2.136",
       "npm:@markmap/parse@^1.1.0",
       "npm:@markmap/view@^1.1.0",
-      "npm:@vitejs/plugin-vue@^6.0.10",
+      "npm:@vitejs/plugin-vue@^6.0.11",
       "npm:@vue/tsconfig@~0.9.1",
       "npm:dompurify@^3.5.0",
       "npm:marked@^18.1.2",
