@@ -39,7 +39,7 @@ const emit = defineEmits<{
 
 const itemsApi = new ItemsApi();
 
-const { body, loading, missing, error, assetUrl, reload } = useItemContent(
+const { body, loading, missing, error, reload } = useItemContent(
   toRef(props, "item"),
   toRef(props, "tab"),
 );
@@ -339,10 +339,6 @@ onBeforeUnmount(() => {
 
       <MindmapViewer ref="mindmapRef" :markdown="body" />
     </div>
-
-    <div v-else-if="tab.kind === 'audio'" class="audio">
-      <audio :src="assetUrl()" controls />
-    </div>
   </div>
 </template>
 
@@ -565,11 +561,5 @@ onBeforeUnmount(() => {
 }
 .markdown :deep(.markdown-callout-quote) {
   --callout-color: light-dark(#686969, #a2a2a2);
-}
-.audio {
-  padding: 1.5rem 0;
-}
-.audio audio {
-  width: 100%;
 }
 </style>

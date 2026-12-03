@@ -12,6 +12,7 @@ import type {
   UploadResp,
 } from "../api/Item";
 import { type ContentTab, kindHasNote, tabsForKind } from "../api/contentTypes";
+import ItemsApi from "../api/ItemsApi";
 import { STATUSES } from "../api/meta";
 import { formatDate } from "../utils/format";
 import { itemUrl } from "../utils/itemRoute";
@@ -49,6 +50,22 @@ const emit = defineEmits<{
 
 const statusLabel = (status: ItemStatus | undefined) =>
   STATUSES.find((option) => option.value === status)?.label ?? STATUSES[0].label;
+
+const itemsApi = new ItemsApi();
+const AUDIO_EXT_RE = /\.(mp3|m4a|ogg|opus)$/i;
+
+const audioFilename = computed(() => {
+  const assets = props.item?.assets ?? [];
+  if (assets.includes("audio.mp3")) return "audio.mp3";
+  return assets.find((asset) => AUDIO_EXT_RE.test(asset)) ?? null;
+});
+
+const audioUrl = computed(() => {
+  const item = props.item;
+  const filename = audioFilename.value;
+  if (!item || !filename) return null;
+  return itemsApi.assetUrl(item.assetPath ?? item.path, filename);
+});
 
 const tabs = computed<ContentTab[]>(() => tabsForKind(props.item?.kind));
 
@@ -463,6 +480,10 @@ const onUploaded = () => {
           @toggle-edit="toggleEditContent"
         />
 
+        <div v-if="audioUrl" class="item-audio">
+          <audio :key="`${item.path}:${audioFilename}`" :src="audioUrl" controls />
+        </div>
+
         <ContentViewer
           :key="item.path"
           :item="item"
@@ -544,6 +565,14 @@ const onUploaded = () => {
   box-sizing: border-box;
   padding: 1.5rem 1.75rem;
   overflow-y: auto;
+}
+.item-audio {
+  flex: 0 0 auto;
+  margin-bottom: 0.75rem;
+}
+.item-audio audio {
+  display: block;
+  width: 100%;
 }
 /* Draggable divider between content and note editor. */
 .note-resizer {

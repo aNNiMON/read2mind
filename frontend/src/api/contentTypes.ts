@@ -1,6 +1,6 @@
 import type { AiFeature, ItemKind } from "./Item.ts";
 
-export type ContentKind = "html" | "markdown" | "audio" | "mindmap";
+export type ContentKind = "html" | "markdown" | "mindmap";
 
 export interface ContentTab {
   key: string;
@@ -44,7 +44,6 @@ const TAB = {
     kind: "mindmap",
     aiFeature: "mindmap",
   },
-  audio: { key: "audio", label: "Audio", filename: "audio.mp3", kind: "audio" },
   note: { key: "note", label: "Note", filename: "note.md", kind: "markdown" },
 } as const satisfies Record<string, ContentTab>;
 
@@ -54,16 +53,15 @@ export const CONTENT_TABS: ContentTab[] = [
   TAB.markdown,
   TAB.summary,
   TAB.mindmap,
-  TAB.audio,
 ];
 
 const TABS_BY_KIND: Record<ItemKind, ContentTab[]> = {
   // The trailing `note` tab renders the user's own `note.md` (see NoteEditor).
   // note/task kinds are their own note, so they get no separate Note tab.
-  article: [TAB.markdown, TAB.summary, TAB.mindmap, TAB.audio, TAB.note],
+  article: [TAB.markdown, TAB.summary, TAB.mindmap, TAB.note],
   note: [TAB.markdown],
   task: [TAB.markdown],
-  video: [TAB.transcript, TAB.summary, TAB.mindmap, TAB.audio, TAB.note],
+  video: [TAB.transcript, TAB.summary, TAB.mindmap, TAB.note],
 };
 
 /** Resolve the content tabs available for a given item kind. */
