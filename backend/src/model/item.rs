@@ -10,6 +10,8 @@ pub enum ItemKind {
     Article,
     /// Note with markdown content
     Note,
+    /// Mindmap with nodes and connections
+    Mindmap,
     /// Task with markdown content
     Task,
     /// Video with youtube url and transcription
@@ -105,6 +107,7 @@ impl fmt::Display for ItemKind {
             match self {
                 Self::Article => "article",
                 Self::Note => "note",
+                Self::Mindmap => "mindmap",
                 Self::Task => "task",
                 Self::Video => "video",
             }
@@ -117,6 +120,7 @@ impl From<&str> for ItemKind {
         match s {
             "article" => Self::Article,
             "note" => Self::Note,
+            "mindmap" => Self::Mindmap,
             "task" => Self::Task,
             "video" => Self::Video,
             _ => panic!("unknown item kind: {}", s),

@@ -97,11 +97,7 @@ pub async fn handler(
             }
             Some(result.content)
         }
-        ItemKind::Note => {
-            m.title = get_non_empty_title(req.title, None);
-            req.content
-        }
-        ItemKind::Task => {
+        ItemKind::Note | ItemKind::Mindmap | ItemKind::Task => {
             m.title = get_non_empty_title(req.title, None);
             req.content
         }

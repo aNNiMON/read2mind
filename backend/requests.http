@@ -91,6 +91,19 @@ Content-Type: application/json
 }
 
 
+### New mindmap item
+# @name New Mindmap item
+POST {{base.url}}/api/items
+Content-Type: application/json
+
+{
+  "kind": "mindmap",
+  "title": "New Mindmap",
+  "content": "## Item 1\n\n## Item 2",
+  "created_at": "2026-06-25T10:00:00+03:00"
+}
+
+
 ### New task item
 # @name New Task item
 POST {{base.url}}/api/items

@@ -34,12 +34,7 @@ pub fn validate_item(
                 return Err(AppError::InvalidRequest("URL is empty".to_owned()));
             }
         }
-        ItemKind::Note => {
-            if content.is_none() {
-                return Err(AppError::InvalidRequest("Content is empty".to_owned()));
-            }
-        }
-        ItemKind::Task => {
+        ItemKind::Note | ItemKind::Mindmap | ItemKind::Task => {
             if content.is_none() {
                 return Err(AppError::InvalidRequest("Content is empty".to_owned()));
             }
