@@ -65,6 +65,11 @@ GET {{base.url}}/api/items?limit=2&offset=1
 GET {{base.url}}/api/items?kind=article&status=new&author=aNNiMON&tags=rust,geotagging,maps,!openlayers,!docker&limit=5
 
 
+### List item external resources
+# @name List item external resources
+GET {{base.url}}/api/items/20260625 WezTerm projects selector/resources
+
+
 ### New article item fetching title
 # @name New Article item
 POST {{base.url}}/api/items

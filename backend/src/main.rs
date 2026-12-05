@@ -94,6 +94,10 @@ async fn run_app() -> Result<(), Box<dyn std::error::Error>> {
             delete(routes::delete_attachment::handler),
         )
         .route(
+            "/api/items/{path}/resources",
+            get(routes::list_resources::handler),
+        )
+        .route(
             "/api/items/{path}/status",
             put(routes::update_status::handler),
         )
