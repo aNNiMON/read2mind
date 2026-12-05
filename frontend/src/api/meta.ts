@@ -16,6 +16,7 @@ export interface StatusMeta {
 export const KINDS: KindMeta[] = [
   { value: "article", label: "Article", color: "#aa3bff" },
   { value: "note", label: "Note", color: "#eab308" },
+  { value: "mindmap", label: "Mindmap", color: "#06b6d4" },
   { value: "task", label: "Task", color: "#22c55e" },
   { value: "video", label: "Video", color: "#ef4444" },
 ];

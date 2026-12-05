@@ -1,4 +1,4 @@
-export type ItemKind = "article" | "note" | "task" | "video";
+export type ItemKind = "article" | "note" | "mindmap" | "task" | "video";
 export type ItemStatus =
   | "new"
   | "planned_high"

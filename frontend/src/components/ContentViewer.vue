@@ -310,8 +310,14 @@ onBeforeUnmount(() => {
     </div>
 
     <div v-else-if="tab.kind === 'mindmap'" class="mindmap-pane">
-      <div v-if="isAiTab" class="ai-toolbar">
-        <button class="regen-btn" type="button" :disabled="generating" @click="generate">
+      <div v-if="!isEditingContent" class="ai-toolbar">
+        <button
+          v-if="isAiTab"
+          class="regen-btn"
+          type="button"
+          :disabled="generating"
+          @click="generate"
+        >
           <IconRefreshCw />
           {{ generating ? "Generating…" : "Regenerate" }}
         </button>
@@ -334,10 +340,19 @@ onBeforeUnmount(() => {
           Fit
         </button>
 
-        <span v-if="generateError" class="ai-error inline">{{ generateError }}</span>
+        <span v-if="isAiTab && generateError" class="ai-error inline">{{ generateError }}</span>
       </div>
 
-      <MindmapViewer ref="mindmapRef" :markdown="body" />
+      <textarea
+        v-if="isEditingContent"
+        v-model="editContent"
+        class="markdown-input"
+        spellcheck="false"
+        @blur="saveContent"
+      />
+      <MindmapViewer v-else ref="mindmapRef" :markdown="body" />
+
+      <p v-if="contentSaveError" class="ai-error">{{ contentSaveError }}</p>
     </div>
   </div>
 </template>

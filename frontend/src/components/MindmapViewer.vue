@@ -42,7 +42,7 @@ defineExpose({
 
 <template>
   <div class="mindmap-wrap">
-    <svg ref="svgRef" class="mindmap-svg" />
+    <svg ref="svgRef" class="mindmap-svg"></svg>
   </div>
 </template>
 

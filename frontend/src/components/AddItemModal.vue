@@ -17,12 +17,15 @@ const emit = defineEmits<{
 const KIND_LABELS: Record<ItemKind, string> = {
   article: "article",
   note: "note",
+  mindmap: "mindmap",
   task: "task",
   video: "video",
 };
 
 const isLink = computed(() => props.kind === "article" || props.kind === "video");
-const isText = computed(() => props.kind === "note" || props.kind === "task");
+const isText = computed(() =>
+  props.kind === "note" || props.kind === "mindmap" || props.kind === "task"
+);
 
 const url = ref("");
 const title = ref("");

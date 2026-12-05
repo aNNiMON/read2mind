@@ -44,6 +44,13 @@ const TAB = {
     kind: "mindmap",
     aiFeature: "mindmap",
   },
+  mindmapContent: {
+    key: "mindmap",
+    label: "MindMap",
+    filename: "content.md",
+    kind: "mindmap",
+    editable: true,
+  },
   note: { key: "note", label: "Note", filename: "note.md", kind: "markdown" },
 } as const satisfies Record<string, ContentTab>;
 
@@ -57,9 +64,10 @@ export const CONTENT_TABS: ContentTab[] = [
 
 const TABS_BY_KIND: Record<ItemKind, ContentTab[]> = {
   // The trailing `note` tab renders the user's own `note.md` (see NoteEditor).
-  // note/task kinds are their own note, so they get no separate Note tab.
+  // note/mindmap/task kinds are their own note, so they get no separate Note tab.
   article: [TAB.markdown, TAB.summary, TAB.mindmap, TAB.note],
   note: [TAB.markdown],
+  mindmap: [TAB.mindmapContent],
   task: [TAB.markdown],
   video: [TAB.transcript, TAB.summary, TAB.mindmap, TAB.note],
 };
@@ -71,5 +79,5 @@ export function tabsForKind(kind: ItemKind | undefined): ContentTab[] {
 
 /** Whether an item kind supports a separate user note (`note.md`). */
 export function kindHasNote(kind: ItemKind | undefined): boolean {
-  return kind !== "note" && kind !== "task";
+  return kind !== "note" && kind !== "mindmap" && kind !== "task";
 }
