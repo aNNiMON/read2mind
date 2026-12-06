@@ -20,6 +20,7 @@ import ContentTabs from "./ContentTabs.vue";
 import ContentViewer from "./ContentViewer.vue";
 import NoteEditor from "./NoteEditor.vue";
 import AttachmentsModal from "./AttachmentsModal.vue";
+import DownloadResourcesModal from "./DownloadResourcesModal.vue";
 import EditItemModal from "./EditItemModal.vue";
 import TagsEditor from "./TagsEditor.vue";
 import IconChevronDown from "~icons/lucide/chevron-down";
@@ -277,6 +278,14 @@ const openEditModal = () => {
   editModalOpen.value = true;
 };
 
+// "Download resources" modal: scans content.md for external images/files.
+const mdResourcesModalOpen = ref(false);
+
+const openMdResourcesModal = () => {
+  menuOpen.value = false;
+  mdResourcesModalOpen.value = true;
+};
+
 watch(
   () => props.item?.path,
   () => {
@@ -290,6 +299,7 @@ watch(
     deleteError.value = null;
     attachmentsModalOpen.value = false;
     editModalOpen.value = false;
+    mdResourcesModalOpen.value = false;
     // Reset to the first tab available for the (possibly new) item kind.
     activeTab.value = tabs.value[0];
     editingContent.value = false;
@@ -383,8 +393,18 @@ const onUploaded = () => {
                     role="menuitem"
                     @click="openEditModal"
                   >
-                  Edit
-                </button>
+                    Edit
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    class="item-menu-option"
+                    role="menuitem"
+                    @click="openMdResourcesModal"
+                  >
+                    Download resources
+                  </button>
                 </li>
                 <li>
                   <button
@@ -403,8 +423,8 @@ const onUploaded = () => {
                     role="menuitem"
                     @click="confirmDelete"
                   >
-                  Delete
-                </button>
+                    Delete
+                  </button>
                 </li>
               </ul>
             </div>
@@ -542,6 +562,12 @@ const onUploaded = () => {
       :item="item"
       :submit="updateItem"
       @close="editModalOpen = false"
+    />
+
+    <DownloadResourcesModal
+      v-if="mdResourcesModalOpen && item"
+      :item="item"
+      @close="mdResourcesModalOpen = false"
     />
   </section>
 </template>
@@ -746,7 +772,7 @@ const onUploaded = () => {
   margin: 0;
   padding: 0.25rem;
   list-style: none;
-  min-width: 8.75rem;
+  min-width: 12rem;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
   background: var(--bg);

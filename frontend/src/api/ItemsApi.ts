@@ -9,6 +9,8 @@ import type {
   CreateResp,
   DeleteAttachmentResp,
   DeleteItemResp,
+  ExternalResource,
+  ExternalResourcesResp,
   GenerateAiResp,
   GetItemResp,
   Item,
@@ -548,6 +550,31 @@ export default class ItemsApi {
       return {
         ok: false,
         error: error instanceof Error ? error.message : "Failed to delete attachment.",
+      };
+    }
+  }
+
+  async getExternalResources(path: string): Promise<ExternalResourcesResp> {
+    try {
+      const itemPath = normalizeItemPath(path);
+      const response = await this.apiCall(
+        `/api/items/${encodePath(itemPath)}/resources`,
+        "GET",
+      );
+
+      if (response.ok) {
+        const data = (await response.json()) as { resources: ExternalResource[] };
+        return { ok: true, resources: data.resources };
+      }
+
+      return {
+        ok: false,
+        error: `Failed to fetch resources. ${await response.text()}`,
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof Error ? error.message : "Failed to fetch resources.",
       };
     }
   }

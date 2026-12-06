@@ -123,6 +123,18 @@ export type AiJobResp = { ok: true; job: AiJob } | {
   error: string;
 };
 
+export type ResourceKind = "image" | "file";
+
+export interface ExternalResource {
+  url: string;
+  kind: ResourceKind;
+  suggested_filename: string;
+}
+
+export type ExternalResourcesResp =
+  | { ok: true; resources: ExternalResource[] }
+  | { ok: false; error: string };
+
 /** Query filters */
 export interface ItemQuery {
   tags?: string[];
