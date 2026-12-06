@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use reqwest::Url;
 use serde::Serialize;
@@ -310,32 +310,14 @@ impl MdResources {
     }
 
     fn suggested_filename(parsed: &Url) -> String {
-        let mut filename = parsed
+        let filename = parsed
             .path_segments()
             .and_then(|mut segments| segments.next_back())
             .filter(|name| !name.is_empty())
             .map(Self::percent_decode)
             .unwrap_or_else(|| "download".to_owned());
 
-        filename = filename
-            .chars()
-            .map(|character| {
-                if character.is_ascii_alphanumeric() || matches!(character, '.' | '-' | '_') {
-                    character
-                } else {
-                    '_'
-                }
-            })
-            .collect();
-        filename = filename.trim().trim_matches('.').trim().to_owned();
-
-        if filename.is_empty()
-            || validate::validate_attachment_filename(&filename).is_err()
-            || filename.eq_ignore_ascii_case("metadata.json")
-        {
-            return "download".to_owned();
-        }
-        filename
+        validate::sanitize_attachment_filename(&filename)
     }
 
     fn percent_decode(value: &str) -> String {
