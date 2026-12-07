@@ -213,6 +213,17 @@ impl StorageData {
             .map_err(|e| AppError::FsError(format!("Failed to read {name}: {e}")))
     }
 
+    /// Resolve a unique attachment filename within an item's directory
+    pub fn resolve_unique_attachment_filename(
+        &self,
+        item_path: &str,
+        filename: &str,
+    ) -> Result<String, AppError> {
+        let dir = self.item_dir(item_path)?;
+        crate::jobs::download_job::resolve_filename_collision_in_dir(filename, &dir)
+            .map_err(|e| AppError::FsError(format!("Failed to resolve filename collision: {e}")))
+    }
+
     /// Save attachment file
     pub fn save_attachment_by_item_path(
         &mut self,

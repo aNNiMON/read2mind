@@ -98,6 +98,11 @@ async fn run_app() -> Result<(), Box<dyn std::error::Error>> {
             get(routes::list_resources::handler),
         )
         .route(
+            "/api/items/{path}/resources/download",
+            post(routes::download_resources::post_handler)
+                .get(routes::download_resources::get_handler),
+        )
+        .route(
             "/api/items/{path}/status",
             put(routes::update_status::handler),
         )

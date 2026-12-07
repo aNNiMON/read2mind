@@ -29,6 +29,7 @@ pub struct ItemsFilter {
 pub struct JobRecord {
     pub id: String,
     pub status: String,
+    pub payload: Option<String>,
     pub created_at: String,
 }
 
@@ -61,6 +62,7 @@ fn init_schema(conn: &Connection) -> Result<(), AppError> {
         CREATE TABLE IF NOT EXISTS jobs (
             id         TEXT PRIMARY KEY,
             status     TEXT NOT NULL,
+            payload    TEXT,
             created_at TEXT NOT NULL
         );
         CREATE INDEX IF NOT EXISTS idx_items_kind ON items(kind);
@@ -292,12 +294,21 @@ pub fn load_authors_by_freq(db: &DbIndex) -> Result<HashMap<String, usize>, AppE
 }
 
 pub fn upsert_job(db: &DbIndex, id: &str, status: &str) -> Result<(), AppError> {
+    upsert_job_with_payload(db, id, status, None)
+}
+
+pub fn upsert_job_with_payload(
+    db: &DbIndex,
+    id: &str,
+    status: &str,
+    payload: Option<&str>,
+) -> Result<(), AppError> {
     let conn = db.lock().map_err(|e| AppError::DbError(e.to_string()))?;
     conn.execute(
-        "INSERT INTO jobs(id, status, created_at)
-     VALUES(?1, ?2, datetime()) 
-     ON CONFLICT(id) DO UPDATE SET status = ?2",
-        params![id, status],
+        "INSERT INTO jobs(id, status, payload, created_at)
+     VALUES(?1, ?2, ?3, datetime()) 
+     ON CONFLICT(id) DO UPDATE SET status = ?2, payload = ?3",
+        params![id, status, payload],
     )
     .map_err(|e| AppError::DbError(e.to_string()))?;
     Ok(())
@@ -306,13 +317,14 @@ pub fn upsert_job(db: &DbIndex, id: &str, status: &str) -> Result<(), AppError> 
 pub fn get_job(db: &DbIndex, id: &str) -> Result<Option<JobRecord>, AppError> {
     let conn = db.lock().map_err(|e| AppError::DbError(e.to_string()))?;
     conn.query_row(
-        "SELECT status, created_at FROM jobs WHERE id=?1",
+        "SELECT status, payload, created_at FROM jobs WHERE id=?1",
         [id],
         |r| {
             Ok(JobRecord {
                 id: id.into(),
                 status: r.get(0)?,
-                created_at: r.get(1)?,
+                payload: r.get(1)?,
+                created_at: r.get(2)?,
             })
         },
     )

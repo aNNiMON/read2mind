@@ -55,6 +55,35 @@ impl MdResources {
             .collect()
     }
 
+    pub fn rewrite(content: &str, downloaded: &HashMap<String, String>) -> String {
+        let mut replacements: Vec<(usize, usize, &str)> = Vec::new();
+
+        Self::scan_markdown_destinations(content, |_, start, end, url| {
+            if let Some(filename) = downloaded.get(Self::trim_url_token(url)) {
+                replacements.push((start, end, filename));
+            }
+        });
+        Self::scan_html_srcs(content, |start, end, url| {
+            if let Some(filename) = downloaded.get(Self::trim_url_token(url)) {
+                replacements.push((start, end, filename));
+            }
+        });
+
+        replacements.sort_by_key(|(start, _, _)| *start);
+        let mut result = String::with_capacity(content.len());
+        let mut position = 0;
+        for (start, end, replacement) in replacements {
+            if start < position {
+                continue;
+            }
+            result.push_str(&content[position..start]);
+            result.push_str(replacement);
+            position = end;
+        }
+        result.push_str(&content[position..]);
+        result
+    }
+
     fn scan_markdown_res<'a>(markdown: &'a str, candidates: &mut Vec<Candidate<'a>>) {
         Self::scan_markdown_destinations(markdown, |close_bracket, start, _, raw_url| {
             let Some((url, parsed)) = Self::parse_external_url(raw_url) else {
@@ -309,6 +338,12 @@ impl MdResources {
                 .any(|candidate| extension.eq_ignore_ascii_case(candidate))
     }
 
+    pub fn suggested_filename_for_url(url: &str) -> String {
+        Url::parse(url)
+            .map(|parsed| Self::suggested_filename(&parsed))
+            .unwrap_or_else(|_| "download".to_owned())
+    }
+
     fn suggested_filename(parsed: &Url) -> String {
         let filename = parsed
             .path_segments()
@@ -349,6 +384,10 @@ mod tests {
 
     fn extract(markdown: &str) -> Vec<ExternalResource> {
         MdResources::extract(markdown)
+    }
+
+    fn rewrite(markdown: &str, downloaded: &HashMap<String, String>) -> String {
+        MdResources::rewrite(markdown, downloaded)
     }
 
     #[test]
@@ -460,5 +499,66 @@ mod tests {
                 .collect::<Vec<_>>(),
             vec!["my_file_1.png", "download", "download"]
         );
+    }
+
+    #[test]
+    fn rewrites_downloaded_resources_and_preserves_failures() {
+        let markdown = r#"![one](https://example.com/a.png)
+[Document](https://example.com/report.pdf)
+[![linked](https://example.com/b.jpg)](https://example.com/b.jpg)
+<img src="https://example.com/c.webp">"#;
+        let downloaded = HashMap::from([
+            (
+                "https://example.com/a.png".to_owned(),
+                "a-local.png".to_owned(),
+            ),
+            (
+                "https://example.com/report.pdf".to_owned(),
+                "report.pdf".to_owned(),
+            ),
+        ]);
+
+        let rewritten = rewrite(markdown, &downloaded);
+        assert_eq!(
+            rewritten,
+            "![one](a-local.png)\n[Document](report.pdf)\n[![linked](https://example.com/b.jpg)](https://example.com/b.jpg)\n<img src=\"https://example.com/c.webp\">"
+        );
+    }
+
+    #[test]
+    fn rewrites_markdown_and_html_variants() {
+        let downloaded = HashMap::from([
+            ("https://example.com/a.png".to_owned(), "a.png".to_owned()),
+            (
+                "https://example.com/photo.jpg".to_owned(),
+                "photo.jpg".to_owned(),
+            ),
+        ]);
+        let cases = [
+            (
+                r#"<img src='https://example.com/a.png'>"#,
+                r#"<img src='a.png'>"#,
+            ),
+            (
+                r#"<IMG SRC=" https://example.com/a.png ">"#,
+                r#"<IMG SRC="a.png">"#,
+            ),
+            (
+                r#"<img src=https://example.com/a.png>"#,
+                r#"<img src=a.png>"#,
+            ),
+            (
+                r#"![alt](<https://example.com/a.png>)"#,
+                r#"![alt](<a.png>)"#,
+            ),
+            (
+                r#"[![alt](https://example.com/photo.jpg)](https://example.com/photo.jpg)"#,
+                r#"[![alt](photo.jpg)](photo.jpg)"#,
+            ),
+        ];
+
+        for (input, expected) in cases {
+            assert_eq!(rewrite(input, &downloaded), expected);
+        }
     }
 }
