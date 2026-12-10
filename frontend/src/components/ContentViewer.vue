@@ -51,18 +51,23 @@ const { body, loading, missing, error, reload } = useItemContent(
 // against the item's asset directory while `/data/...` and `http://…` stay put.
 const isItemRelative = (href: string) => !/^([a-z][a-z0-9+.-]*:|\/\/|\/|#)/i.test(href);
 
-// Resolve relative image sources against the current item's asset directory so
-// notes can reference attachments as `![](image.png)` regardless of the SPA URL
-// (and survive the item being renamed).
+// Resolve relative image and link URLs against the current item's asset directory
 const buildRenderer = (base: string) => {
   const renderer = new marked.Renderer();
   const renderImage = renderer.image.bind(renderer);
+  const renderLink = renderer.link.bind(renderer);
+  const resolveHref = (href: string) =>
+    isItemRelative(href) ? base + href.split("/").map(encodeURIComponent).join("/") : href;
+
   renderer.image = (token) =>
     renderImage({
       ...token,
-      href: isItemRelative(token.href)
-        ? base + token.href.split("/").map(encodeURIComponent).join("/")
-        : token.href,
+      href: resolveHref(token.href),
+    });
+  renderer.link = (token) =>
+    renderLink({
+      ...token,
+      href: resolveHref(token.href),
     });
   return renderer;
 };
