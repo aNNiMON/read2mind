@@ -11,6 +11,7 @@ import {
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 import markedCallouts from "../utils/markdown/callouts";
+import { youtubeEmbedUrl } from "../utils/markdown/youtube";
 import ItemsApi from "../api/ItemsApi";
 import type { AiFeature, AiJob, Item } from "../api/Item";
 import type { ContentTab } from "../api/contentTypes";
@@ -82,7 +83,23 @@ const renderedMarkdown = computed(() => {
       gfm: true,
       breaks: true,
     }) as string;
-  return DOMPurify.sanitize(html);
+  const container = document.createElement("div");
+  container.innerHTML = DOMPurify.sanitize(html);
+  for (const image of container.querySelectorAll("img[src]")) {
+    const src = youtubeEmbedUrl(image.getAttribute("src") ?? "");
+    if (!src) continue;
+
+    const frame = document.createElement("iframe");
+    frame.className = "youtube-embed";
+    frame.src = src;
+    frame.title = image.getAttribute("alt") || "YouTube video";
+    frame.loading = "lazy";
+    frame.allow =
+      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    frame.allowFullscreen = true;
+    image.replaceWith(frame);
+  }
+  return container.innerHTML;
 });
 
 const uploadPath = computed(() => props.item.assetPath ?? props.item.path);
@@ -532,6 +549,12 @@ onBeforeUnmount(() => {
 }
 .markdown :deep(img) {
   max-width: 100%;
+}
+.markdown :deep(.youtube-embed) {
+  display: block;
+  width: min(100%, 560px);
+  aspect-ratio: 16 / 9;
+  border: 0;
 }
 .markdown :deep(a) {
   color: var(--accent);
