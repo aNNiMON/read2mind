@@ -29,6 +29,8 @@ const props = defineProps<{
   tab: ContentTab;
   // Bumped by the parent to force a re-fetch (e.g. after the note is saved).
   reloadToken?: number;
+  // Bumped by the parent when content.md changes externally (e.g. resource download).
+  contentReloadToken?: number;
   // Toggled by the pencil button in ContentTabs for editable markdown tabs.
   editing?: boolean;
 }>();
@@ -238,6 +240,13 @@ watch(
   () => props.reloadToken,
   () => {
     if (props.tab.filename === "note.md") reload();
+  },
+);
+
+watch(
+  () => props.contentReloadToken,
+  () => {
+    if (props.tab.filename === "content.md") reload();
   },
 );
 

@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type {
   DeleteAttachmentResp,
   DeleteItemResp,
+  DownloadedResource,
   Item,
   ItemStatus,
   TagFreq,
@@ -100,6 +101,8 @@ const MAX_NOTE_WIDTH = 900;
 
 // Bumped after the note is saved so ContentViewer re-fetches the Note tab.
 const noteReloadToken = ref(0);
+// Bumped after external resources are downloaded so ContentViewer re-fetches Content tab.
+const contentReloadToken = ref(0);
 
 const onNoteSaved = () => {
   const item = props.item;
@@ -314,6 +317,23 @@ const onUploaded = () => {
     item.assets.push(activeTab.value.filename);
   }
 };
+
+const onResourcesDownloaded = (downloaded: DownloadedResource[]) => {
+  const item = props.item;
+  if (!item || downloaded.length === 0) return;
+
+  item.attachmentsMetadata ??= {};
+  for (const file of downloaded) {
+    if (!item.assets.includes(file.filename)) {
+      item.assets.push(file.filename);
+    }
+    item.attachmentsMetadata[file.filename] = {
+      name: file.filename,
+      size: file.size,
+    };
+  }
+  contentReloadToken.value += 1;
+};
 </script>
 
 <template>
@@ -510,6 +530,7 @@ const onUploaded = () => {
           :tab="activeTab"
           :editing="editingContent"
           :reload-token="noteReloadToken"
+          :content-reload-token="contentReloadToken"
           @uploaded="onUploaded"
         />
       </div>
@@ -568,6 +589,7 @@ const onUploaded = () => {
       v-if="mdResourcesModalOpen && item"
       :item="item"
       @close="mdResourcesModalOpen = false"
+      @completed="onResourcesDownloaded"
     />
   </section>
 </template>

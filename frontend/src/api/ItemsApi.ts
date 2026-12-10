@@ -9,6 +9,8 @@ import type {
   CreateResp,
   DeleteAttachmentResp,
   DeleteItemResp,
+  DownloadResourcesJob,
+  DownloadResourcesJobResp,
   ExternalResource,
   ExternalResourcesResp,
   GenerateAiResp,
@@ -232,12 +234,7 @@ export default class ItemsApi {
       const response = await fetch(
         `${API_URL}/api/items/${encodePath(itemPath)}/ai/${feature}${query}`,
         {
-          signal: options.signal
-            ? AbortSignal.any([
-              options.signal,
-              AbortSignal.timeout(timeout),
-            ])
-            : AbortSignal.timeout(timeout),
+          signal: this.signalWithTimeout(options.signal, timeout),
         },
       );
       if (response.ok) return { ok: true, job: await response.json() as AiJob };
@@ -577,5 +574,70 @@ export default class ItemsApi {
         error: error instanceof Error ? error.message : "Failed to fetch resources.",
       };
     }
+  }
+
+  async downloadResources(
+    path: string,
+    urls: string[],
+  ): Promise<DownloadResourcesJobResp> {
+    try {
+      const itemPath = normalizeItemPath(path);
+      const response = await this.apiCall(
+        `/api/items/${encodePath(itemPath)}/resources/download`,
+        "POST",
+        { urls },
+      );
+
+      if (response.ok) {
+        return { ok: true, job: (await response.json()) as DownloadResourcesJob };
+      }
+
+      return {
+        ok: false,
+        status: response.status,
+        error: `Failed to start resource download. ${await response.text()}`,
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof Error ? error.message : "Failed to start resource download.",
+      };
+    }
+  }
+
+  async getDownloadResourcesStatus(
+    path: string,
+    options: { wait?: boolean; signal?: AbortSignal } = {},
+  ): Promise<DownloadResourcesJobResp> {
+    try {
+      const itemPath = normalizeItemPath(path);
+      const query = options.wait ? "?wait=true" : "";
+      const timeout = options.wait ? LONG_POLLING_REQUEST_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
+      const response = await fetch(
+        `${API_URL}/api/items/${encodePath(itemPath)}/resources/download${query}`,
+        {
+          signal: this.signalWithTimeout(options.signal, timeout),
+        },
+      );
+
+      if (response.ok) {
+        return { ok: true, job: (await response.json()) as DownloadResourcesJob };
+      }
+
+      return { ok: false, status: response.status, error: await response.text() };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof Error
+          ? error.message
+          : "Failed to fetch download resources status.",
+      };
+    }
+  }
+
+  private signalWithTimeout(signal?: AbortSignal, timeout = REQUEST_TIMEOUT_MS): AbortSignal {
+    return signal
+      ? AbortSignal.any([signal, AbortSignal.timeout(timeout)])
+      : AbortSignal.timeout(timeout);
   }
 }

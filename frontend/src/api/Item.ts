@@ -135,6 +135,33 @@ export type ExternalResourcesResp =
   | { ok: true; resources: ExternalResource[] }
   | { ok: false; error: string };
 
+export type DownloadResourcesJobStatus = "in_progress" | "completed" | "failed" | string;
+
+export interface DownloadedResource {
+  url: string;
+  filename: string;
+  size: number;
+}
+
+export interface DownloadResourceError {
+  url: string;
+  error: string;
+}
+
+export interface DownloadResourcesJob {
+  id: string;
+  status: DownloadResourcesJobStatus;
+  total: number;
+  completed: number;
+  failed: number;
+  downloaded: DownloadedResource[];
+  errors: DownloadResourceError[];
+}
+
+export type DownloadResourcesJobResp =
+  | { ok: true; job: DownloadResourcesJob }
+  | { ok: false; status?: number; error: string };
+
 /** Query filters */
 export interface ItemQuery {
   tags?: string[];
