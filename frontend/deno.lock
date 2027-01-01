@@ -3,10 +3,10 @@
   "specifiers": {
     "npm:@iconify-json/lucide@^1.2.163": "1.2.163",
     "npm:@markmap/parse@^1.1.2": "1.1.2",
-    "npm:@markmap/view@^1.1.2": "1.1.2",
-    "npm:@vitejs/plugin-vue@^6.1.1": "6.1.1_vite@8.4.1_vue@3.5.46",
-    "npm:@vue/tsconfig@*": "0.9.1_vue@3.5.46",
-    "npm:@vue/tsconfig@~0.9.1": "0.9.1_vue@3.5.46",
+    "npm:@markmap/view@^1.2.1": "1.3.0",
+    "npm:@vitejs/plugin-vue@^6.1.1": "6.1.1_vite@8.4.1_vue@3.5.46__typescript@6.0.3",
+    "npm:@vue/tsconfig@*": "0.9.1_vue@3.5.46__typescript@6.0.3",
+    "npm:@vue/tsconfig@~0.9.1": "0.9.1_vue@3.5.46__typescript@6.0.3",
     "npm:dompurify@^3.5.1": "3.5.1",
     "npm:marked@^18.4.0": "18.4.0",
     "npm:unplugin-icons@24": "24.0.0_vite@8.4.1",
@@ -101,10 +101,17 @@
         "@types/mdast"
       ]
     },
+    "@markmap/core@1.3.0": {
+      "integrity": "sha512-uiSrIaUFTN5zwvRUb2s7Ngeodjd2EZXcf0AUfCyT0/q9LjFaoBA+ZpktOl4M/Ptv3jbl6pZctuVvb3t+WoxM1g==",
+      "dependencies": [
+        "@types/hast",
+        "@types/mdast"
+      ]
+    },
     "@markmap/parse@1.1.2": {
       "integrity": "sha512-5ukFop18uQmm1U2dx0SEBymCG1ABc40Nvs/JlrrXOjlweigmQilUiD4i4qg2aN0oonVtWVjdvVgaxWpFF7jLQA==",
       "dependencies": [
-        "@markmap/core",
+        "@markmap/core@1.1.2",
         "decode-named-character-reference",
         "micromark-util-chunked",
         "micromark-util-classify-character",
@@ -117,17 +124,18 @@
         "yaml"
       ]
     },
-    "@markmap/render@1.1.2": {
-      "integrity": "sha512-XPui35TfGqZH2VBA/90SARqJKYLdu2LlxiOo8NeoSt4gXrAmq0PZmpi5SPpW8RSExBcq6thbuBY8xov/Y+qAQg==",
+    "@markmap/render@1.3.0": {
+      "integrity": "sha512-3+jylSxUxu6zdfP0NykgHL5hKT6nmcc76kFzO9AkJfdbW5fruAFsBL/xzV692Ut/gPAdTCym2DBw9Yl+EewNTA==",
       "dependencies": [
-        "@markmap/core",
+        "@markmap/core@1.3.0",
+        "bidi-js",
         "d3-flextree"
       ]
     },
-    "@markmap/view@1.1.2": {
-      "integrity": "sha512-ERmPif+o5qca6Zkp93Q0MBmVZDUb36xUcnwFsDXlkWUBOoNBaDjJHnPT58QGun9SrCxWZbf/31MqfNjDLjs/jA==",
+    "@markmap/view@1.3.0": {
+      "integrity": "sha512-tNPzdq6Q/0jSaAZ07ql+T+9o0CMGyBzilvwPGeNMoASe7hLUdwHLt/U0rscN+ZpQ1lOdkYmjBCAu0PgGs3RO0w==",
       "dependencies": [
-        "@markmap/core",
+        "@markmap/core@1.3.0",
         "@markmap/render",
         "d3-selection",
         "d3-zoom",
@@ -254,10 +262,10 @@
     "@types/unist@3.0.3": {
       "integrity": "sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q=="
     },
-    "@ungap/structured-clone@1.4.0": {
-      "integrity": "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ=="
+    "@ungap/structured-clone@1.4.1": {
+      "integrity": "sha512-Xbfi8Fb8nlnv2fxnjYiTB2lBaeXxMK6v7n+mQsSAZ6F1I8GA8Bv5j01/rjIPswXU2tRL34ZdWBqMYDpGxPpNcA=="
     },
-    "@vitejs/plugin-vue@6.1.1_vite@8.4.1_vue@3.5.46": {
+    "@vitejs/plugin-vue@6.1.1_vite@8.4.1_vue@3.5.46__typescript@6.0.3": {
       "integrity": "sha512-ESHe2nVa454xILK3YHLF0NCbtk6CMib3VdxAcGuyis1P6amD5WtTxkPXrQc6s6NtGzqz/Nf9aNA22wJJA8rK7g==",
       "dependencies": [
         "@rolldown/pluginutils",
@@ -365,7 +373,7 @@
     "@vue/shared@3.5.46": {
       "integrity": "sha512-P1WePbdzHrcIciWtmY2Im9EFhdakd3rZxYqvalOa3SfoxtF35Q8Uhmj1tKn6bWP4utcOpN8ao6BoJUItq0Uf+g=="
     },
-    "@vue/tsconfig@0.9.1_vue@3.5.46": {
+    "@vue/tsconfig@0.9.1_vue@3.5.46__typescript@6.0.3": {
       "integrity": "sha512-buvjm+9NzLCJL29KY1j1991YYJ5e6275OiK+G4jtmfIb+z4POywbdm0wXusT9adVWqe0xqg70TbI7+mRx4uU9w==",
       "dependencies": [
         "typescript",
@@ -385,6 +393,12 @@
     },
     "bail@2.0.2": {
       "integrity": "sha512-0xO6mYd7JB2YesxDKplafRpsiOzPt9V02ddPCLbY1xYGPOX24NTyN50qnUxgCPcSoYMhKpAuBTjQoRZCAkUDRw=="
+    },
+    "bidi-js@1.1.0": {
+      "integrity": "sha512-fX1Onk0tdVPC7obPWB5EbJ1z7NVhLq4m2xZLq2YXBkxzMXIGRpNMU88n0EPgWseKl12J7zXs7qrDxPK4sRs2fg==",
+      "dependencies": [
+        "require-from-string"
+      ]
     },
     "ccount@2.0.1": {
       "integrity": "sha512-eyrF0jiFpY+3drT6383f1qhkbGsLSifNAjA61IUjZjmLCWjItY6LB9ft9YhoDgwfmclB2zhu51Lc7+95b8NRAg=="
@@ -528,8 +542,8 @@
         "picomatch"
       ]
     },
-    "flatbush@4.9.0": {
-      "integrity": "sha512-rEnIhaT0LPOgg7RdrHWy6wE4D4bZuUwJ92lz0r3/eAgRzRBEyFftFUg+9CtTmnRVQ7Q3Ub93vUdNj8/9n9b5fA=="
+    "flatbush@4.10.0": {
+      "integrity": "sha512-YO9i4RB4mkB+zVtuywtfFtfN192bgllytr0ioHk0b9CrFvBzCF8lA6+VeqtSHnNwNRqq+7Fzi4sCheLVHKeMsQ=="
     },
     "format@0.2.2": {
       "integrity": "sha512-wzsgA6WOq+09wrU1tsJ09udeR/YZRaeArL9e1wPbFg3GG2yDnC2ldKpxs4xunpFF9DgqCqOIra3bc1HWrJ37Ww=="
@@ -539,11 +553,12 @@
       "os": ["darwin"],
       "scripts": true
     },
-    "hast-util-sanitize@5.0.2": {
-      "integrity": "sha512-3yTWghByc50aGS7JlGhk61SPenfE/p1oaFeNwkOOyrscaOkMGrcW9+Cy/QAIOBpZxP1yqDIzFMR0+Np0i0+usg==",
+    "hast-util-sanitize@5.1.0": {
+      "integrity": "sha512-Bo/1GdMa9xBJZbx0iZ/BQuT6a68t0W+WuO2Je/RENb5EMkrEv7B4XNpV93iAFJ5dFTtLjo/j7DZcmhV+hVpscQ==",
       "dependencies": [
         "@types/hast",
         "@ungap/structured-clone",
+        "property-information",
         "unist-util-position"
       ]
     },
@@ -1158,8 +1173,8 @@
         "source-map-js"
       ]
     },
-    "property-information@7.2.0": {
-      "integrity": "sha512-IAtzIB6sUiWaJYrX9smp3V46pBGbBeLFRGdh25kg1334VcBlD8HzhPeNIWQH9zhGmo2itIe25EHt9dQP7G5hmg=="
+    "property-information@7.3.0": {
+      "integrity": "sha512-FgqdWU/LaAnECmjJoPmT9wlQ1llKqFQzVFMh76GguyZogky9bVX3U0Fj3V3YKR7REr06MxAgtKBl9WMVLPu6rQ=="
     },
     "quansync@0.2.11": {
       "integrity": "sha512-AifT7QEbW9Nri4tAwR5M/uzpBuqfZf+zwaEM/QkzEjj7NBuFD2rBuy0K3dE+8wltbezDV7JMA0WfnCPYRSYbXA=="
@@ -1200,6 +1215,9 @@
         "mdast-util-to-markdown",
         "unified"
       ]
+    },
+    "require-from-string@2.0.2": {
+      "integrity": "sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw=="
     },
     "rolldown@1.3.4": {
       "integrity": "sha512-p2rq4bfBmF0M6yaR8+A89fbkBQynZI2fxUW4G07eq9kpctAkpo7q5BZ4X4Mo4XZ7HHROu33cX9PeopUFN6u+2Q==",
@@ -1400,7 +1418,7 @@
     "dependencies": [
       "npm:@iconify-json/lucide@^1.2.163",
       "npm:@markmap/parse@^1.1.2",
-      "npm:@markmap/view@^1.1.2",
+      "npm:@markmap/view@^1.2.1",
       "npm:@vitejs/plugin-vue@^6.1.1",
       "npm:@vue/tsconfig@~0.9.1",
       "npm:dompurify@^3.5.1",

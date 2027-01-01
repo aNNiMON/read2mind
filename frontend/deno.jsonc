@@ -24,7 +24,7 @@
     "marked": "npm:marked@^18.4.0",
     "dompurify": "npm:dompurify@^3.5.1",
     "@markmap/parse": "npm:@markmap/parse@^1.1.2",
-    "@markmap/view": "npm:@markmap/view@^1.1.2",
+    "@markmap/view": "npm:@markmap/view@^1.2.1",
     "vite": "npm:vite@^8.4.1",
     "@vitejs/plugin-vue": "npm:@vitejs/plugin-vue@^6.1.1",
     "unplugin-icons/vite": "npm:unplugin-icons@^24.0.0/vite",
